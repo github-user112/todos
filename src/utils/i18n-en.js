@@ -386,4 +386,9 @@ export default {
   '▼ 显示未来日期': '▼ Show Future Dates',
   '🌟 今天 {date}': '🌟 Today {date}',
   '📍 {month}月{day}日': '📍 {month}/{day}',
+
+  // ---- 自然语言智能填充 ----
+  '智能填充': 'Smart Fill',
+  '未能识别：{items}': 'Not recognized: {items}',
+  '没有识别到日期、时间或重复规则': 'No date, time, or repeat rule found',
 };

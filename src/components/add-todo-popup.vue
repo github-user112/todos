@@ -81,6 +81,24 @@
           enterkeyhint="done"
         />
 
+        <!-- 自然语言填充：从这句话里认出日期/时间/重复，剩下的当正文 -->
+        <div class="nl-row">
+          <button type="button" class="nl-fill-btn" @click="applySmartFill">
+            ✨ {{ t('智能填充') }}
+          </button>
+          <span v-if="nlMatched.length" class="nl-chips">
+            <span v-for="(chip, i) in nlMatched" :key="i" class="nl-chip">{{
+              chip
+            }}</span>
+          </span>
+        </div>
+        <p v-if="nlTried && !nlMatched.length" class="nl-hint">
+          {{ t('没有识别到日期、时间或重复规则') }}
+        </p>
+        <p v-if="nlUnrecognized.length" class="nl-warn">
+          {{ tf('未能识别：{items}', { items: nlUnrecognized.join('、') }) }}
+        </p>
+
         <div class="repeat-section">
           <label class="section-label">{{ t('🔄 重复') }}</label>
           <div class="repeat-chips">
@@ -290,6 +308,7 @@ import {
   todayStr,
   validateAnchor,
 } from '../utils/repeatAnchor.js';
+import { parseTodoInput } from '../utils/nlParse.js';
 import RepeatPreview from './RepeatPreview.vue';
 
 const props = defineProps({
@@ -309,6 +328,10 @@ const emit = defineEmits([
 
 const inputRef = ref(null);
 const showPreview = ref(false);
+// 智能填充的反馈：识别到的片段 / 没认出来的残渣
+const nlMatched = ref([]);
+const nlUnrecognized = ref([]);
+const nlTried = ref(false);
 // 锚点日期：编辑重复待办时改它 = 改「哪天/周几/几号」。
 // 用户没动过就不做下限收敛，保留历史待办本来的日期（可能早于今天）。
 const anchorDate = ref(props.initialTodo?.date || props.selectedDate || todayStr());
@@ -380,12 +403,16 @@ const anchorError = computed(() =>
     : t(ANCHOR_ERROR_TEXT[anchorCheck.value.code] || '日期无效'),
 );
 
-/** 套用补丁并按重复类型收敛下限；返回是否被自动调整过 */
-const setAnchor = (patch) => {
+/**
+ * 套用补丁并按重复类型收敛下限；返回是否被自动调整过。
+ * repeatType 可覆盖：智能填充时 props 还没刷新，直接用解析结果判断。
+ */
+const setAnchor = (patch, repeatType = props.todoRepeat) => {
+  const limit = repeatType === 'none' ? '' : todayStr();
   const raw = applyAnchorPatch(anchorDate.value, patch, { repeatType: 'none' });
   const next = applyAnchorPatch(anchorDate.value, patch, {
-    repeatType: props.todoRepeat,
-    minDate: anchorLimit.value,
+    repeatType,
+    minDate: limit,
   });
   anchorAdjusted.value = next !== raw;
   anchorDate.value = next;
@@ -472,6 +499,40 @@ const requestNotifyPermission = async () => {
   notificationPermission.value = result;
 };
 
+/**
+ * 智能填充：解析输入框里的自然语言，把结果写回各控件。
+ * 只填识别到的字段，不猜歧义；正文剥离后回写输入框。
+ */
+const applySmartFill = () => {
+  const raw = props.todoText || '';
+  if (!raw.trim()) return;
+
+  const parsed = parseTodoInput(raw, { today: todayStr() });
+  nlTried.value = true;
+  nlMatched.value = parsed.matched.map((m) => m.raw);
+  nlUnrecognized.value = parsed.unrecognized;
+
+  if (parsed.text && parsed.text !== raw) {
+    emit('update:todoText', parsed.text);
+  }
+
+  if (parsed.repeatType) {
+    emit('update:todoRepeat', parsed.repeatType);
+    if (parsed.repeatInterval) {
+      intervals.value[parsed.repeatType] = parsed.repeatInterval;
+    }
+  }
+  if (parsed.date) {
+    setAnchor({ dateStr: parsed.date }, parsed.repeatType || props.todoRepeat);
+  }
+  if (parsed.time) todoTime.value = parsed.time;
+  if (parsed.reminder != null) {
+    reminder.value = parsed.reminder;
+    showReminderOptions.value = true;
+  }
+  if (parsed.skipHolidays != null) skipHolidays.value = parsed.skipHolidays;
+};
+
 // 编辑模式：回填已有待办的重复/结束/节假日/提醒设置
 const applyInitialTodo = () => {
   const todo = props.initialTodo;
@@ -496,6 +557,9 @@ const resetForm = () => {
   reminder.value = 0;
   todoTime.value = '09:00';
   showReminderOptions.value = false;
+  nlMatched.value = [];
+  nlUnrecognized.value = [];
+  nlTried.value = false;
   anchorDate.value = props.initialTodo?.date || props.selectedDate || todayStr();
   anchorAdjusted.value = false;
   applyInitialTodo();
@@ -897,6 +961,53 @@ onMounted(() => {
   color: var(--other-month-text);
 }
 
+/* ---- 智能填充：按钮 + 识别片段 + 未识别提示 ---- */
+.nl-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -6px 18px 12px;
+}
+.nl-fill-btn {
+  padding: 6px 11px;
+  border: 1.5px dashed var(--border-color);
+  border-radius: 16px;
+  background: var(--card-background);
+  color: var(--primary-color);
+  font-size: 0.76rem;
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.nl-fill-btn:hover {
+  background: var(--hover-color);
+}
+.nl-fill-btn:active {
+  transform: scale(0.95);
+}
+.nl-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.nl-chip {
+  padding: 3px 8px;
+  border-radius: 10px;
+  background: var(--hover-color);
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+}
+.nl-hint,
+.nl-warn {
+  margin: -6px 18px 10px;
+  font-size: 0.7rem;
+  color: var(--other-month-text);
+}
+.nl-warn {
+  color: var(--warning-color);
+}
+
 .repeat-section {
   margin: 0 18px 14px;
   padding: 12px;
@@ -1109,6 +1220,15 @@ onMounted(() => {
     margin: 12px 16px;
     padding: 14px 14px;
     font-size: 1rem;
+  }
+  .nl-row,
+  .nl-hint,
+  .nl-warn {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+  .nl-fill-btn {
+    min-height: 34px;
   }
   .repeat-section {
     margin: 0 16px 10px;
