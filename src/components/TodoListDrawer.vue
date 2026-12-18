@@ -305,7 +305,7 @@ import { shouldShowRepeatingTodo } from '../utils/repeatUtils';
 import { formatReminderDesc } from '../utils/reminderManager';
 import { ensureLunarLoaded } from '../utils/lunarUtils';
 import { getDailyAlmanac, getCompletionFeedback } from '../utils/almanacUtils';
-import { sortByCompletion, reorderTodoIds } from '../utils/todoOrder';
+import { sortDayItems, reorderTodoIds } from '../utils/todoOrder';
 import {
   isHoliday,
   isWorkday,
@@ -590,7 +590,7 @@ const groupedTodos = computed(() => {
       const p = date.split('-');
       label = tf('{month}月{day}日', { month: parseInt(p[1]), day: parseInt(p[2]) });
     }
-    groups.push({ date, label, items: sortByCompletion(items), isToday, isBase });
+    groups.push({ date, label, items: sortDayItems(items), isToday, isBase });
   }
   return groups;
 });

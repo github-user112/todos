@@ -91,7 +91,11 @@ import {
 } from '../utils/holidayAdjustment';
 import { formatDate } from '../utils/dateUtils';
 import { shouldShowRepeatingTodo } from '../utils/repeatUtils';
-import { sortByCompletion, reorderTodoIds } from '../utils/todoOrder';
+import {
+  sortDayItems,
+  reorderTodoIds,
+  reorderTodoIdsByIndex,
+} from '../utils/todoOrder';
 import { formatReminderDesc } from '../utils/reminderManager';
 
 const props = defineProps({
@@ -246,7 +250,7 @@ const filteredTodos = computed(() => {
     }
   });
 
-  return sortByCompletion(result);
+  return sortDayItems(result);
 });
 
 function getReminderTooltip(todo) {
@@ -321,12 +325,41 @@ function onDayDragLeave() {}
 function onDayDrop(e) {
   if (e.target.closest('.todo-item')) return;
   const data = readDragData(e);
-  if (!data || data.sourceDate === props.day.dateStr) return;
-  emit('todoDrop', {
-    type: 'moveDate',
-    source: data,
-    targetDate: props.day.dateStr,
-  });
+  if (!data) return;
+
+  if (data.sourceDate !== props.day.dateStr) {
+    emit('todoDrop', {
+      type: 'moveDate',
+      source: data,
+      targetDate: props.day.dateStr,
+    });
+    return;
+  }
+
+  // 同一天拖到格子空白处：按指针位置插入。原来这里直接忽略，
+  // 而格子大部分区域都是空白，松手落在空隙里就像「不能拖动排序」。
+  const result = reorderTodoIdsByIndex(
+    filteredTodos.value,
+    data.id,
+    getInsertIndex(e.currentTarget, e.clientY),
+  );
+  if (result) {
+    emit('todoDrop', {
+      type: 'reorder',
+      date: props.day.dateStr,
+      ...result,
+    });
+  }
+}
+
+// 指针纵向位置对应的插入下标（0..行数），行中点以上插到该行前面
+function getInsertIndex(container, y) {
+  const rows = [...container.querySelectorAll('.todo-item')];
+  for (let i = 0; i < rows.length; i++) {
+    const rect = rows[i].getBoundingClientRect();
+    if (y < rect.top + rect.height / 2) return i;
+  }
+  return rows.length;
 }
 
 function handleDayClick(e) {

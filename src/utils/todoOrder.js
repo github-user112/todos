@@ -17,6 +17,22 @@ export function sortByCompletion(items) {
 }
 
 /**
+ * 单日展示顺序：先按手动 sort_order，再按完成状态分组。
+ *
+ * 待办行是按锚点日期排序返回的，重复待办的实例落在同一天时锚点日期可能
+ * 各不相同；若直接沿用数组顺序，拖动写入的 sort_order 不会改变显示，
+ * 看起来就是「同一天不能拖动排序」。这里以 sort_order 为准（稳定排序，
+ * 相同值保持原顺序），保证拖动结果立即可见。
+ */
+export function sortDayItems(items) {
+  return sortByCompletion(
+    [...items].sort(
+      (a, b) => Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0),
+    ),
+  );
+}
+
+/**
  * 把 sourceId 拖到 targetId 的位置，返回重排后的 id 顺序。
  *
  * - 只在「未完成 / 已完成」同一段内移动；
@@ -54,6 +70,24 @@ export function reorderTodoIds(items, sourceId, targetId) {
   if (orderedIds.every((id, i) => id === original[i])) return null;
 
   return { orderedIds, movedId: moved };
+}
+
+/**
+ * 按「目标插入下标」重排（拖到列表空白处、行与行之间时用）。
+ *
+ * insertAt 是相对当前展示顺序（未完成在前、已完成在后）的插入位置，
+ * 取值 0..items.length，语义与拖放时指针所在的行间空隙一致。
+ * 内部复用 reorderTodoIds，所以跨「未完成/已完成」段时同样会夹到段边界。
+ */
+export function reorderTodoIdsByIndex(items, sourceId, insertAt) {
+  const sourceIndex = items.findIndex((i) => i.id == sourceId);
+  if (sourceIndex < 0) return null;
+  const clamped = Math.max(0, Math.min(insertAt, items.length));
+  // 落在自身所在位置（原位或紧邻的下一个空隙）不产生变化
+  if (clamped === sourceIndex || clamped === sourceIndex + 1) return null;
+  const target = clamped <= sourceIndex ? items[clamped] : items[clamped - 1];
+  if (!target) return null;
+  return reorderTodoIds(items, sourceId, target.id);
 }
 
 /**
