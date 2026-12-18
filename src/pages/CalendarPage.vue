@@ -452,23 +452,36 @@ const handleReorderTodos = async ({ orderedIds, movedId }) => {
     const updates = computeReorderUpdates({ orderedIds, movedId, getOrder });
     if (!updates.length) return true;
 
+    // 乐观更新：先改本地 sort_order 并同步数组顺序，界面立即响应，不等接口。
+    // 列表是按 todos 数组顺序展开的，排序规则与后端 GET 保持一致。
+    const previous = updates.map(({ id }) => ({ id, order: getOrder(id) }));
+    const applyOrders = (entries) => {
+      for (const { id, order } of entries) {
+        const todo = todos.value.find((t) => t.id == id);
+        if (todo) todo.sort_order = order;
+      }
+      sortTodoRows();
+    };
+    applyOrders(updates);
+
     const results = await Promise.allSettled(
-      updates.map(async ({ id, order }) => {
-        const result = await apiRequest('/api/todos', 'PUT', {
-          id,
-          sortOrder: order,
-        });
-        if (result.success) {
-          const todo = todos.value.find((t) => t.id == id);
-          if (todo) todo.sort_order = order;
-        }
-        return result.success;
-      }),
+      updates.map(({ id, order }) =>
+        apiRequest('/api/todos', 'PUT', { id, sortOrder: order }).then(
+          (result) => !!(result && result.success),
+        ),
+      ),
     );
-    // 列表是按 todos 数组顺序展开的，改完 sort_order 后要同步数组顺序，
-    // 否则界面要等下次刷新才生效。排序规则与后端 GET 保持一致。
-    sortTodoRows();
-    return results.every((r) => r.status === 'fulfilled' && r.value);
+
+    // 接口失败才回滚失败项（成功的已经落库，保留乐观结果）
+    const failed = [];
+    results.forEach((r, i) => {
+      if (r.status !== 'fulfilled' || !r.value) failed.push(previous[i]);
+    });
+    if (failed.length) {
+      applyOrders(failed);
+      showToast(t('排序保存失败，已恢复原顺序'), { type: 'error' });
+    }
+    return failed.length === 0;
   } catch (error) {
     console.error('排序待办失败:', error);
     return false;

@@ -333,6 +333,7 @@ export default {
   '❌ 请求失败：{error}': '❌ Request failed: {error}',
   '❌ 测试失败：{error}': '❌ Test failed: {error}',
   '❌ 无效的备份文件格式': '❌ Invalid backup file format',
+  '排序保存失败，已恢复原顺序': 'Failed to save the order; previous order restored',
 
   // ---- 周报提醒设置页 ----
   '⚙️ 设置': '⚙️ Settings',
