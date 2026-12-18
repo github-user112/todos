@@ -257,13 +257,35 @@ function getReminderTooltip(todo) {
 
 const dragOverTodoId = ref('');
 
+function readDragData(e) {
+  const types = e.dataTransfer?.types || [];
+  const raw = types.includes('application/json')
+    ? e.dataTransfer.getData('application/json')
+    : '';
+  if (raw) {
+    try {
+      return JSON.parse(raw);
+    } catch {}
+  }
+  const plain = e.dataTransfer?.getData('text/plain') || '';
+  if (!plain) return null;
+  try {
+    return JSON.parse(plain);
+  } catch {
+    return null;
+  }
+}
+
 function onDragStart(e, todo) {
   e.dataTransfer.effectAllowed = 'move';
-  e.dataTransfer.setData('application/json', JSON.stringify({
+  const payload = JSON.stringify({
     id: todo.id,
     originalDate: todo.originalDate,
     sourceDate: props.day.dateStr,
-  }));
+  });
+  e.dataTransfer.setData('application/json', payload);
+  // Firefox 需要 text/plain 才会开始拖动；Safari 只保证能读回它
+  e.dataTransfer.setData('text/plain', payload);
   emit('todoDragStart', todo);
 }
 
@@ -278,18 +300,16 @@ function onDragLeave() {
 
 function onDrop(e, targetTodo) {
   dragOverTodoId.value = '';
-  try {
-    const data = JSON.parse(e.dataTransfer.getData('application/json'));
-    if (data.id == targetTodo.id) return;
-    const result = reorderTodoIds(filteredTodos.value, data.id, targetTodo.id);
-    if (result) {
-      emit('todoDrop', {
-        type: 'reorder',
-        date: props.day.dateStr,
-        ...result,
-      });
-    }
-  } catch {}
+  const data = readDragData(e);
+  if (!data || data.id == targetTodo.id) return;
+  const result = reorderTodoIds(filteredTodos.value, data.id, targetTodo.id);
+  if (result) {
+    emit('todoDrop', {
+      type: 'reorder',
+      date: props.day.dateStr,
+      ...result,
+    });
+  }
 }
 
 function onDayDragOver(e) {
@@ -300,11 +320,13 @@ function onDayDragLeave() {}
 
 function onDayDrop(e) {
   if (e.target.closest('.todo-item')) return;
-  try {
-    const data = JSON.parse(e.dataTransfer.getData('application/json'));
-    if (data.sourceDate === props.day.dateStr) return;
-    emit('todoDrop', { type: 'moveDate', source: data, targetDate: props.day.dateStr });
-  } catch {}
+  const data = readDragData(e);
+  if (!data || data.sourceDate === props.day.dateStr) return;
+  emit('todoDrop', {
+    type: 'moveDate',
+    source: data,
+    targetDate: props.day.dateStr,
+  });
 }
 
 function handleDayClick(e) {

@@ -70,6 +70,7 @@
       @delete-todo="handleListDelete"
       @celebrate="handleCelebrate"
       @reorder-todo="handleListReorder"
+      @move-todo-date="handleListMoveDate"
     />
 
     <!-- 完成待办彩蛋动效 — 放在始终挂载的 calendar-container 中，避免 drawer fragment 导致渲染异常 -->
@@ -783,6 +784,9 @@ const handleListDelete = async ({ todoId, date, allInstances }) => {
 };
 const handleListReorder = ({ orderedIds, movedId }) => {
   emit('reorderTodos', { orderedIds, movedId });
+};
+const handleListMoveDate = ({ todoId, date }) => {
+  emit('moveTodoDate', { todoId, newDate: date });
 };
 
 // 抽屉完成动效 — 接收点击位置并触发动效

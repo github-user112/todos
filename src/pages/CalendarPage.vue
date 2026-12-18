@@ -408,6 +408,19 @@ const handleDeleteTodo = async ({ todoId, date: todoDate, allInstances }) => {
   }
 };
 
+// 与后端 GET 的排序保持一致；改完 date/sort_order 后同步数组顺序，界面立即生效
+const sortTodoRows = () => {
+  todos.value.sort(
+    (a, b) =>
+      String(a.date).localeCompare(String(b.date)) ||
+      (a.sort_order ?? 0) - (b.sort_order ?? 0) ||
+      String(a.repeat_type || 'none').localeCompare(
+        String(b.repeat_type || 'none'),
+      ) ||
+      (a.repeat_interval ?? 1) - (b.repeat_interval ?? 1),
+  );
+};
+
 const handleMoveTodoDate = async ({ todoId, newDate }) => {
   try {
     const result = await apiRequest('/api/todos', 'PUT', {
@@ -419,6 +432,7 @@ const handleMoveTodoDate = async ({ todoId, newDate }) => {
       if (todo) {
         todo.date = newDate;
       }
+      sortTodoRows();
       return true;
     }
     return false;
@@ -453,15 +467,7 @@ const handleReorderTodos = async ({ orderedIds, movedId }) => {
     );
     // 列表是按 todos 数组顺序展开的，改完 sort_order 后要同步数组顺序，
     // 否则界面要等下次刷新才生效。排序规则与后端 GET 保持一致。
-    todos.value.sort(
-      (a, b) =>
-        String(a.date).localeCompare(String(b.date)) ||
-        (a.sort_order ?? 0) - (b.sort_order ?? 0) ||
-        String(a.repeat_type || 'none').localeCompare(
-          String(b.repeat_type || 'none'),
-        ) ||
-        (a.repeat_interval ?? 1) - (b.repeat_interval ?? 1),
-    );
+    sortTodoRows();
     return results.every((r) => r.status === 'fulfilled' && r.value);
   } catch (error) {
     console.error('排序待办失败:', error);
