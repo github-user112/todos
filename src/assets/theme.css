@@ -981,6 +981,103 @@
 }
 
 /* ==============================
+   苹果 2 · 材质 Apple 2 Materials
+   ============================== */
+.apple2-theme {
+  /* ---- 主色 ---- */
+  --primary-color: #0071e3;
+  --primary-dark: #0066cc;
+  --primary-light: rgba(0, 113, 227, 0.1);
+
+  /* ---- 语义色（跨主题恒定） ---- */
+  --success-color: #16a34a;
+  --danger-color: #dc2626;
+  --warning-color: #d97706;
+  --info-color: #2563eb;
+
+  /* ---- 表面 · 文字 · 边框 ---- */
+  --background-color: #f5f5f7;
+  --card-background: rgba(255, 255, 255, 0.72);
+  --text-primary: #1d1d1f;
+  --text-secondary: #6e6e73;
+  --border-color: #e8e8ed;
+  --hover-color: rgba(0, 0, 0, 0.04);
+
+  /* ---- 月份区分 ---- */
+  --current-month-bg: rgba(255, 255, 255, 0.82);
+  --current-month-border: #e8e8ed;
+  --other-month-bg: transparent;
+  --other-month-border: transparent;
+  --other-month-text: #98a2b8;
+  --calendar-day-other-month-opacity: 0.45;
+
+  /* ---- 按钮 ---- */
+  --button-primary-bg: #0071e3;
+  --button-primary-hover-bg: #0066cc;
+  --button-secondary-bg: rgba(0, 0, 0, 0.04);
+  --button-secondary-hover-bg: rgba(0, 0, 0, 0.08);
+  --button-success-bg: #16a34a;
+  --button-success-hover-bg: #15803d;
+  --button-danger-bg: #dc2626;
+  --button-danger-hover-bg: #b91c1c;
+
+  /* ---- 日历格子 ---- */
+  --calendar-day-bg: rgba(255, 255, 255, 0.78);
+  --calendar-day-border: rgba(0, 0, 0, 0.05);
+  --calendar-day-hover-bg: rgba(255, 255, 255, 0.95);
+  --calendar-day-current-bg: rgba(255, 255, 255, 0.95);
+  --calendar-day-current-border: #0071e3;
+  --calendar-day-weekend-bg: #fef6f6;
+  --calendar-day-weekend-border: #f5c2c2;
+  --calendar-day-holiday-rest-bg: #fbe5e5;
+  --calendar-day-holiday-rest-border: #eb8181;
+  --calendar-day-holiday-work-bg: #f9e9d7;
+  --calendar-day-holiday-work-border: #e5a356;
+
+  /* ---- 待办事项 ---- */
+  --todo-item-bg: rgba(0, 0, 0, 0.035);
+  --todo-item-border-left: #0071e3;
+  --todo-item-hover-bg: rgba(0, 0, 0, 0.06);
+  --todo-item-completed-bg: rgba(22, 163, 74, 0.07);
+  --todo-item-completed-border-left: #16a34a;
+  --todo-item-completed-text: rgba(0, 0, 0, 0.36);
+
+  /* ---- 重复预览 ---- */
+  --preview-bg: rgba(0, 113, 227, 0.08);
+  --preview-border: rgba(0, 113, 227, 0.22);
+  --preview-text: #0066cc;
+  --preview-hover-bg: rgba(0, 113, 227, 0.13);
+  --preview-hover-border: rgba(0, 113, 227, 0.4);
+
+  /* ---- 节日徽章 ---- */
+  --badge-rest-bg: #dc2626;
+  --badge-rest-text: #ffffff;
+  --badge-work-bg: #d97706;
+  --badge-work-text: #ffffff;
+
+  /* ---- 加载 ---- */
+  --loading-overlay-bg: rgba(245, 245, 247, 0.72);
+  --loading-spinner-border: #b9d2ef;
+  --loading-spinner-border-top: #0071e3;
+  --loading-text: #1d2433;
+
+  /* ---- 表单 ---- */
+  --form-input-border: rgba(0, 0, 0, 0.14);
+  --form-input-focus-border: #0071e3;
+  --form-input-focus-shadow: rgba(0, 113, 227, 0.3);
+
+  /* ---- 玻璃专属 ---- */
+  --glass-day-backdrop: none;
+  --glass-grid-backdrop: none;
+
+  /* ---- 阴影 ---- */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 2px 10px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.12);
+  --shadow-xl: 0 20px 60px rgba(0, 0, 0, 0.16);
+}
+
+/* ==============================
    深色模式 Dark
    ============================== */
 .dark-mode {

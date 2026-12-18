@@ -35,8 +35,8 @@ npm run themes       # 重新生成 src/assets/theme.css
 3. **中性骨架共享**：所有亮色主题共用同一套文字/表面/阴影层级；
 4. **深色模式**：`primary-dark` 在暗底上是更亮的强调变体；表面亮度 页面 < 卡片 < 悬停。
 
-内置 21 套主题：极光紫（默认）/ 经典蓝 / 暖橙 / 护眼绿 / 玫瑰粉 / 薰衣草 / 薄荷青 /
-琥珀金 / 鎏金黄 / 苹果 / 深色 / 玻璃家族 ×10（glass · ios-glass · liquid-glass ·
+内置 22 套主题：极光紫（默认）/ 经典蓝 / 暖橙 / 护眼绿 / 玫瑰粉 / 薰衣草 / 薄荷青 /
+琥珀金 / 鎏金黄 / 苹果 / 苹果 2 / 深色 / 玻璃家族 ×10（glass · ios-glass · liquid-glass ·
 ios26-glass · liquid-aurora-glass · fluid-glass · persimmon 霜柿 ·
 moonlight 月白 · bamboo 竹青 · webgl；全部为浅色，深色玻璃变体已下线，
 旧深色偏好自动回退到对应浅色玻璃）。
@@ -44,6 +44,12 @@ moonlight 月白 · bamboo 竹青 · webgl；全部为浅色，深色玻璃变�
 「苹果」主题遵循 Apple 设计规范：`#f5f5f7` 中性浅灰表面 + 纯白卡片、
 `#1d1d1f` 近黑文字，Apple Blue（`#0071e3`）只用于交互元素，
 标题字距收紧、阴影只用一层宽而柔的影棚光。
+
+「苹果 2 · 材质」在上述配色上叠加 `apple-design` skill 的流体材质规范
+（`src/assets/theme-apple2.css`）：头部/抽屉/弹窗等浮动层用半透明材质 +
+`backdrop-filter`，内容从下方滚过；按下即缩的即时反馈；按字号收紧字距；
+并响应 `prefers-reduced-motion` / `prefers-reduced-transparency` /
+`prefers-contrast`。
 
 ### 玻璃主题规范
 

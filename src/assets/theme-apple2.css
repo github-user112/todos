@@ -1,0 +1,156 @@
+/* ============================================================
+   Apple 2 · 流体材质（遵循 apple-design skill）
+   ------------------------------------------------------------
+   · 浮动层用半透明材质 + backdrop-filter，内容从下方滚过；
+   · 字号越大字距越紧，正文接近 0；
+   · 按下即反馈（pointer-down），不等 click；
+   · 尊重 reduced-motion / reduced-transparency / more-contrast。
+   ============================================================ */
+
+.apple2-theme {
+  --apple-material: rgba(255, 255, 255, 0.68);
+  --apple-material-strong: rgba(255, 255, 255, 0.82);
+  --apple-material-border: rgba(0, 0, 0, 0.08);
+  --apple-top-edge: rgba(255, 255, 255, 0.72);
+}
+
+/* ---- 文字：系统字体 + 按字号收紧字距 ---- */
+.apple2-theme body {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  letter-spacing: 0;
+}
+
+.apple2-theme .header-title,
+.apple2-theme .drawer-title,
+.apple2-theme .popup-header h3,
+.apple2-theme .confirm-title {
+  letter-spacing: -0.02em;
+}
+
+.apple2-theme .day-number {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.apple2-theme .todo-row-text,
+.apple2-theme .todo-text,
+.apple2-theme .almanac-content {
+  letter-spacing: 0.005em;
+}
+
+/* ---- 材质：浮动层半透明，内容从下面滚过 ---- */
+.apple2-theme .calendar-header,
+.apple2-theme .pc-panel,
+.apple2-theme .mobile-panel,
+.apple2-theme .popup-card,
+.apple2-theme .confirm-card,
+.apple2-theme .todo-actions,
+.apple2-theme .reminder-toast {
+  background: var(--apple-material);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-color: var(--apple-material-border);
+}
+
+.apple2-theme .calendar-header,
+.apple2-theme .pc-panel {
+  box-shadow:
+    inset 0 1px 0 var(--apple-top-edge),
+    0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+/* 弹窗/菜单更不透明一档：材质厚度对应层级 */
+.apple2-theme .popup-card,
+.apple2-theme .confirm-card,
+.apple2-theme .todo-actions {
+  background: var(--apple-material-strong);
+  box-shadow:
+    inset 0 1px 0 var(--apple-top-edge),
+    0 20px 50px rgba(0, 0, 0, 0.16);
+}
+
+.apple2-theme .reminder-toast {
+  box-shadow:
+    inset 0 1px 0 var(--apple-top-edge),
+    0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* ---- 直接反馈：按下就缩，不等 click ---- */
+.apple2-theme .nav-btn,
+.apple2-theme .icon-btn,
+.apple2-theme .today-btn,
+.apple2-theme .today-jump-btn,
+.apple2-theme .drawer-close,
+.apple2-theme .row-action-btn,
+.apple2-theme .action-btn,
+.apple2-theme .close-btn,
+.apple2-theme .date-step {
+  transition:
+    transform 100ms ease-out,
+    background-color 150ms ease-out;
+}
+
+.apple2-theme .nav-btn:active,
+.apple2-theme .icon-btn:active,
+.apple2-theme .today-btn:active,
+.apple2-theme .today-jump-btn:active,
+.apple2-theme .drawer-close:active,
+.apple2-theme .row-action-btn:active,
+.apple2-theme .action-btn:active,
+.apple2-theme .close-btn:active,
+.apple2-theme .date-step:active {
+  transform: scale(0.97);
+}
+
+/* ---- 克制：内容卡片不在悬停时浮起 ---- */
+.apple2-theme .calendar-day:hover {
+  transform: none;
+}
+
+/* ---- 可访问性：三种系统偏好 ---- */
+@media (prefers-reduced-motion: reduce) {
+  .apple2-theme *,
+  .apple2-theme *::before,
+  .apple2-theme *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .apple2-theme .calendar-header,
+  .apple2-theme .pc-panel,
+  .apple2-theme .mobile-panel,
+  .apple2-theme .popup-card,
+  .apple2-theme .confirm-card,
+  .apple2-theme .todo-actions,
+  .apple2-theme .reminder-toast {
+    background: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .apple2-theme {
+    --border-color: #86868b;
+  }
+  .apple2-theme .calendar-header,
+  .apple2-theme .pc-panel,
+  .apple2-theme .mobile-panel,
+  .apple2-theme .popup-card,
+  .apple2-theme .confirm-card,
+  .apple2-theme .todo-actions,
+  .apple2-theme .reminder-toast {
+    background: #ffffff;
+    border: 1px solid #1d1d1f;
+  }
+}

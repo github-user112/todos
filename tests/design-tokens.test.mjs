@@ -101,9 +101,9 @@ describe('颜色工具', () => {
 
 /* ---------------- 主题清单 ---------------- */
 describe('主题清单', () => {
-  it('共 21 套主题且 id 唯一', () => {
-    assert.equal(THEMES.length, 21);
-    assert.equal(new Set(THEMES.map((t) => t.id)).size, 21);
+  it('共 22 套主题且 id 唯一', () => {
+    assert.equal(THEMES.length, 22);
+    assert.equal(new Set(THEMES.map((t) => t.id)).size, 22);
   });
 
   it('包含默认主题、深色模式与十套玻璃主题（均为浅色，无深色玻璃变体）', () => {
@@ -144,6 +144,16 @@ describe('主题清单', () => {
     assert.equal(vars['primary-color'], '#0071e3');
     assert.equal(vars['background-color'], '#f5f5f7');
     assert.equal(vars['text-primary'], '#1d1d1f');
+    assert.equal(vars['glass-day-backdrop'], 'none');
+  });
+
+  it('苹果 2 主题：材质表面 + 同一 Apple Blue', () => {
+    const t = THEMES.find((x) => x.id === 'apple2-theme');
+    assert.ok(t, '缺少 apple2-theme 主题');
+    assert.equal(t.cls, '.apple2-theme');
+    const vars = t.build();
+    assert.equal(vars['primary-color'], '#0071e3');
+    assert.equal(vars['card-background'], 'rgba(255, 255, 255, 0.72)');
     assert.equal(vars['glass-day-backdrop'], 'none');
   });
 });
@@ -373,6 +383,8 @@ describe('生成产物回归（src/assets/theme.css）', () => {
       'fg-edge', 'fg-rim', 'fg-shade', 'fg-shadow', 'fg-panel-alpha',
       // 每格浅色玻璃配方：只在玻璃主题作用域定义
       'day-glass-sheen', 'day-glass-fill', 'day-glass-shadow',
+      // 苹果 2 的材质层：只在 html.apple2-theme 作用域定义（theme-apple2.css）
+      'apple-material', 'apple-material-strong', 'apple-material-border', 'apple-top-edge',
     ]);
 
     const rootBlock = onDisk.slice(onDisk.indexOf(':root {'), onDisk.indexOf('}', onDisk.indexOf(':root {')));

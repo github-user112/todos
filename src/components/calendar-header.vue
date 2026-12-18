@@ -497,6 +497,7 @@ const themeOptions = [
   { value: 'amber', label: '🟠 琥珀橙' },
   { value: 'primrose', label: '🌼 樱草黄' },
   { value: 'apple', label: '🍏 苹果' },
+  { value: 'apple2', label: '🍎 苹果 2' },
   { value: 'dark', label: '🌙 深色' },
   { value: 'glass', label: '🪟 液态玻璃' },
   { value: 'ios-glass', label: '🍎 iOS 玻璃' },

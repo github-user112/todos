@@ -5,6 +5,7 @@
 @import './theme.css';
 @import './theme-glass.css';
 @import './theme-webgl.css';
+@import './theme-apple2.css';
 
 /* ---- Reset & Base ---- */
 *,
