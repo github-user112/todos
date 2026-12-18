@@ -10,7 +10,7 @@
  * 运行：npm test
  */
 import './helpers/env.mjs';
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   isValidDateStr,
@@ -208,9 +208,15 @@ describe('applyAnchorPatch · 统一入口', () => {
       applyAnchorPatch('2026-10-09', patch, { repeatType: 'none', minDate: TODAY }),
       '2026-10-05',
     );
-    // 未传 minDate 时，重复待办默认以今天为下限
-    assert.equal(applyAnchorPatch('2026-10-09', patch, { repeatType: 'weekly' }), '2026-10-12');
-    assert.equal(applyAnchorPatch('2026-10-09', patch, { repeatType: 'none' }), '2026-10-05');
+    // 未传 minDate 时，重复待办默认以今天为下限。
+    // 冻结时钟到 2026-10-09，否则用例会随真实日期推移而过期。
+    mock.timers.enable({ apis: ['Date'], now: new Date(2026, 9, 9, 12) });
+    try {
+      assert.equal(applyAnchorPatch('2026-10-09', patch, { repeatType: 'weekly' }), '2026-10-12');
+      assert.equal(applyAnchorPatch('2026-10-09', patch, { repeatType: 'none' }), '2026-10-05');
+    } finally {
+      mock.timers.reset();
+    }
   });
 
   it('直接给日期也遵守下限（仅重复待办）', () => {
