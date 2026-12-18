@@ -119,6 +119,7 @@ export default {
   完成: 'Done',
   编辑: 'Edit',
   撤销: 'Undo',
+  拖动排序: 'Drag to reorder',
   设置: 'Settings',
   分享: 'Share',
   加载中: 'Loading',

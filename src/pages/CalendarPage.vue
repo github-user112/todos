@@ -26,6 +26,7 @@ import { ref, onMounted, onUnmounted, provide } from 'vue';
 import CalendarContainer from '../components/calendar-container.vue';
 import SolarTermPopup from '../components/SolarTermPopup.vue';
 import { formatDate } from '../utils/dateUtils';
+import { computeReorderUpdates } from '../utils/todoOrder';
 import { apiRequest, getUserId } from '../utils/api';
 import { t } from '../utils/i18n.js';
 import { showToast } from '../utils/toast.js';
@@ -427,21 +428,41 @@ const handleMoveTodoDate = async ({ todoId, newDate }) => {
   }
 };
 
-const handleReorderTodos = async ({ sourceId, targetId }) => {
+const handleReorderTodos = async ({ orderedIds, movedId }) => {
+  if (!Array.isArray(orderedIds) || !orderedIds.length) return false;
   try {
-    const sourceTodo = todos.value.find((t) => t.id == sourceId);
-    const targetTodo = todos.value.find((t) => t.id == targetId);
-    if (!sourceTodo || !targetTodo) return false;
+    const getOrder = (id) => {
+      const todo = todos.value.find((t) => t.id == id);
+      return todo?.sort_order ?? 0;
+    };
+    const updates = computeReorderUpdates({ orderedIds, movedId, getOrder });
+    if (!updates.length) return true;
 
-    const sourceOrder = targetTodo.sort_order ?? targetTodo.sortOrder ?? 0;
-    const result = await apiRequest('/api/todos', 'PUT', {
-      id: sourceId,
-      sortOrder: sourceOrder - 1,
-    });
-    if (result.success) {
-      sourceTodo.sort_order = sourceOrder - 1;
-    }
-    return result.success;
+    const results = await Promise.allSettled(
+      updates.map(async ({ id, order }) => {
+        const result = await apiRequest('/api/todos', 'PUT', {
+          id,
+          sortOrder: order,
+        });
+        if (result.success) {
+          const todo = todos.value.find((t) => t.id == id);
+          if (todo) todo.sort_order = order;
+        }
+        return result.success;
+      }),
+    );
+    // 列表是按 todos 数组顺序展开的，改完 sort_order 后要同步数组顺序，
+    // 否则界面要等下次刷新才生效。排序规则与后端 GET 保持一致。
+    todos.value.sort(
+      (a, b) =>
+        String(a.date).localeCompare(String(b.date)) ||
+        (a.sort_order ?? 0) - (b.sort_order ?? 0) ||
+        String(a.repeat_type || 'none').localeCompare(
+          String(b.repeat_type || 'none'),
+        ) ||
+        (a.repeat_interval ?? 1) - (b.repeat_interval ?? 1),
+    );
+    return results.every((r) => r.status === 'fulfilled' && r.value);
   } catch (error) {
     console.error('排序待办失败:', error);
     return false;

@@ -69,6 +69,7 @@
       @complete-todo="handleListComplete"
       @delete-todo="handleListDelete"
       @celebrate="handleCelebrate"
+      @reorder-todo="handleListReorder"
     />
 
     <!-- 完成待办彩蛋动效 — 放在始终挂载的 calendar-container 中，避免 drawer fragment 导致渲染异常 -->
@@ -759,11 +760,11 @@ const handleSelectDate = (dateStr) => {
   saveUserSettings('showTodoList', true);
 };
 
-const handleTodoDrop = async ({ type, source, targetTodoId, targetDate }) => {
+const handleTodoDrop = async ({ type, source, targetDate, orderedIds, movedId }) => {
   if (type === 'moveDate') {
     emit('moveTodoDate', { todoId: source.id, newDate: targetDate });
-  } else if (type === 'reorder') {
-    emit('reorderTodos', { sourceId: source.id, targetId: targetTodoId });
+  } else if (type === 'reorder' && Array.isArray(orderedIds)) {
+    emit('reorderTodos', { orderedIds, movedId });
   }
 };
 
@@ -779,6 +780,9 @@ const handleListComplete = async ({ todoId, date, allInstances }) => {
 };
 const handleListDelete = async ({ todoId, date, allInstances }) => {
   await emit('delete-todo', { todoId, date, allInstances });
+};
+const handleListReorder = ({ orderedIds, movedId }) => {
+  emit('reorderTodos', { orderedIds, movedId });
 };
 
 // 抽屉完成动效 — 接收点击位置并触发动效

@@ -91,6 +91,7 @@ import {
 } from '../utils/holidayAdjustment';
 import { formatDate } from '../utils/dateUtils';
 import { shouldShowRepeatingTodo } from '../utils/repeatUtils';
+import { sortByCompletion, reorderTodoIds } from '../utils/todoOrder';
 import { formatReminderDesc } from '../utils/reminderManager';
 
 const props = defineProps({
@@ -245,7 +246,7 @@ const filteredTodos = computed(() => {
     }
   });
 
-  return result;
+  return sortByCompletion(result);
 });
 
 function getReminderTooltip(todo) {
@@ -279,8 +280,15 @@ function onDrop(e, targetTodo) {
   dragOverTodoId.value = '';
   try {
     const data = JSON.parse(e.dataTransfer.getData('application/json'));
-    if (data.id === targetTodo.id) return;
-    emit('todoDrop', { type: 'reorder', source: data, targetTodoId: targetTodo.id, targetDate: props.day.dateStr });
+    if (data.id == targetTodo.id) return;
+    const result = reorderTodoIds(filteredTodos.value, data.id, targetTodo.id);
+    if (result) {
+      emit('todoDrop', {
+        type: 'reorder',
+        date: props.day.dateStr,
+        ...result,
+      });
+    }
   } catch {}
 }
 

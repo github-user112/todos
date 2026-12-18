@@ -48,9 +48,28 @@
               <div
                 v-for="item in group.items"
                 :key="item.id + '-' + item.date"
-                :class="['todo-row', { completed: item.isCompleted }]"
+                :class="[
+                  'todo-row',
+                  {
+                    completed: item.isCompleted,
+                    dragging: draggingKey === rowKey(item),
+                    'drag-over': dragOverKey === rowKey(item),
+                  },
+                ]"
+                :draggable="!isMobile"
+                @dragstart="onRowDragStart($event, item)"
+                @dragover.prevent="onRowDragOver($event, item)"
+                @dragleave="onRowDragLeave"
+                @dragend="onRowDragEnd"
+                @drop.stop.prevent="onRowDrop($event, group, item)"
               >
                 <div class="todo-row-left">
+                  <span
+                    v-if="!isMobile"
+                    class="todo-drag-handle"
+                    :title="t('拖动排序')"
+                    >⠿</span
+                  >
                   <span
                     v-if="!group.isToday && !group.isBase"
                     :class="[
@@ -170,9 +189,28 @@
           <div
             v-for="item in group.items"
             :key="item.id + 'p-' + item.date"
-            :class="['todo-row', { completed: item.isCompleted }]"
+            :class="[
+              'todo-row',
+              {
+                completed: item.isCompleted,
+                dragging: draggingKey === rowKey(item),
+                'drag-over': dragOverKey === rowKey(item),
+              },
+            ]"
+            :draggable="!isMobile"
+            @dragstart="onRowDragStart($event, item)"
+            @dragover.prevent="onRowDragOver($event, item)"
+            @dragleave="onRowDragLeave"
+            @dragend="onRowDragEnd"
+            @drop.stop.prevent="onRowDrop($event, group, item)"
           >
             <div class="todo-row-left">
+              <span
+                v-if="!isMobile"
+                class="todo-drag-handle"
+                :title="t('拖动排序')"
+                >⠿</span
+              >
               <span
                 v-if="!group.isToday && !group.isBase"
                 :class="[
@@ -254,6 +292,7 @@ import { shouldShowRepeatingTodo } from '../utils/repeatUtils';
 import { formatReminderDesc } from '../utils/reminderManager';
 import { ensureLunarLoaded } from '../utils/lunarUtils';
 import { getDailyAlmanac, getCompletionFeedback } from '../utils/almanacUtils';
+import { sortByCompletion, reorderTodoIds } from '../utils/todoOrder';
 import {
   isHoliday,
   isWorkday,
@@ -268,7 +307,7 @@ const props = defineProps({
   selectedDate: { type: String, default: '' },
 });
 
-const emit = defineEmits(['close', 'complete-todo', 'delete-todo', 'celebrate']);
+const emit = defineEmits(['close', 'complete-todo', 'delete-todo', 'celebrate', 'reorder-todo']);
 
 const scrollBody = ref(null);
 const scrollBody2 = ref(null);
@@ -531,7 +570,7 @@ const groupedTodos = computed(() => {
       const p = date.split('-');
       label = tf('{month}月{day}日', { month: parseInt(p[1]), day: parseInt(p[2]) });
     }
-    groups.push({ date, label, items, isToday, isBase });
+    groups.push({ date, label, items: sortByCompletion(items), isToday, isBase });
   }
   return groups;
 });
@@ -549,6 +588,56 @@ function isInstanceDeleted(todoId, dateStr) {
 function fmtShort(dateStr) {
   const p = dateStr.split('-');
   return parseInt(p[1]) + '/' + parseInt(p[2]);
+}
+
+// ---- 拖动排序（鼠标，PC 端） ----
+const draggingKey = ref('');
+const dragOverKey = ref('');
+const rowKey = (item) => `${item.id}-${item.date}`;
+
+function onRowDragStart(e, item) {
+  draggingKey.value = rowKey(item);
+  dragOverKey.value = '';
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData(
+    'application/json',
+    JSON.stringify({ id: item.id, date: item.date }),
+  );
+  // Firefox 需要设置 text/plain 才会开始拖动
+  e.dataTransfer.setData('text/plain', String(item.id));
+}
+
+function onRowDragOver(e, item) {
+  if (!draggingKey.value || draggingKey.value === rowKey(item)) return;
+  e.dataTransfer.dropEffect = 'move';
+  dragOverKey.value = rowKey(item);
+}
+
+function onRowDragLeave() {
+  dragOverKey.value = '';
+}
+
+function onRowDragEnd() {
+  draggingKey.value = '';
+  dragOverKey.value = '';
+}
+
+function onRowDrop(e, group, targetItem) {
+  dragOverKey.value = '';
+  let data = null;
+  try {
+    data = JSON.parse(e.dataTransfer.getData('application/json'));
+  } catch {}
+  if (!data || data.date !== group.date) {
+    draggingKey.value = '';
+    return;
+  }
+
+  const result = reorderTodoIds(group.items, data.id, targetItem.id);
+  if (result) {
+    emit('reorder-todo', { date: group.date, ...result });
+  }
+  draggingKey.value = '';
 }
 
 function getReminderTooltip(item) {
@@ -918,6 +1007,31 @@ watch(
 }
 .todo-row:hover {
   background: var(--todo-item-hover-bg);
+}
+.todo-row[draggable='true'] {
+  cursor: grab;
+}
+.todo-row[draggable='true']:active {
+  cursor: grabbing;
+}
+.todo-row.dragging {
+  opacity: 0.45;
+}
+.todo-row.drag-over {
+  box-shadow: inset 0 2px 0 var(--primary-color);
+}
+.todo-drag-handle {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  line-height: 1;
+  color: var(--text-secondary);
+  opacity: 0.45;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.todo-row:hover .todo-drag-handle {
+  opacity: 0.8;
 }
 .todo-row.completed {
   border-left-color: var(--todo-item-completed-border-left);
