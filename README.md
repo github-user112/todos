@@ -16,6 +16,11 @@ npm test             # 运行单元测试（node:test，零额外依赖）
 npm run themes       # 重新生成 src/assets/theme.css
 ```
 
+## 部署
+
+**推送到 GitHub 即可**：Cloudflare Pages 会自动拉取 `main` 并构建发布，
+无需手动上传。改完代码直接 `git push`，等自动部署完成后再验证线上效果。
+
 ## 设计令牌系统「Aurora」
 
 全部视觉由 `src/assets/theme.css` 中的 CSS 自定义属性驱动，
