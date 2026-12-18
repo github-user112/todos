@@ -436,6 +436,51 @@ function buildFluidGlass({ accent, accentStrong }) {
   };
 }
 
+/* ---------------- Apple · 苹果设计 ---------------- */
+function buildApple() {
+  const accent = '#0071e3';
+  const accentStrong = '#0066cc';
+  const base = buildLight({ accent, accentStrong });
+  const hairline = '#e8e8ed';
+  return {
+    ...base,
+    'primary-light': 'rgba(0, 113, 227, 0.1)',
+    /* Apple 的表面几乎是纯中性：浅灰页面 + 纯白卡片，蓝色只留给交互 */
+    'background-color': '#f5f5f7',
+    'card-background': '#ffffff',
+    'text-primary': '#1d1d1f',
+    'text-secondary': '#6e6e73',
+    'border-color': hairline,
+    'hover-color': 'rgba(0, 0, 0, 0.04)',
+    'current-month-bg': '#ffffff',
+    'current-month-border': hairline,
+    'button-secondary-bg': '#f5f5f7',
+    'button-secondary-hover-bg': '#e8e8ed',
+    'calendar-day-bg': '#ffffff',
+    'calendar-day-border': hairline,
+    'calendar-day-hover-bg': '#fafafc',
+    'calendar-day-current-bg': '#ffffff',
+    'calendar-day-current-border': accent,
+    'todo-item-bg': '#f5f5f7',
+    'todo-item-hover-bg': '#ececf0',
+    'todo-item-completed-bg': 'rgba(22, 163, 74, 0.07)',
+    'todo-item-completed-text': 'rgba(0, 0, 0, 0.36)',
+    'preview-bg': 'rgba(0, 113, 227, 0.08)',
+    'preview-border': 'rgba(0, 113, 227, 0.22)',
+    'preview-hover-bg': 'rgba(0, 113, 227, 0.13)',
+    'preview-hover-border': 'rgba(0, 113, 227, 0.4)',
+    'form-input-border': 'rgba(0, 0, 0, 0.14)',
+    'form-input-focus-border': accent,
+    'form-input-focus-shadow': 'rgba(0, 113, 227, 0.3)',
+    'loading-overlay-bg': 'rgba(245, 245, 247, 0.9)',
+    /* 苹果式阴影：一层、宽而柔，模拟影棚光，而不是多层堆叠 */
+    'shadow-sm': '0 1px 2px rgba(0, 0, 0, 0.04)',
+    'shadow-md': '0 2px 8px rgba(0, 0, 0, 0.06)',
+    'shadow-lg': '0 6px 24px rgba(0, 0, 0, 0.1)',
+    'shadow-xl': '0 16px 48px rgba(0, 0, 0, 0.14)',
+  };
+}
+
 /* ---------------- 主题清单 ---------------- */
 const THEMES = [
   { id: '',                     cls: null,               comment: '默认 · 极光紫 Aurora Violet', build: () => buildLight({ accent: '#6e56cf', accentStrong: '#5b41bd' }) },
@@ -447,6 +492,7 @@ const THEMES = [
   { id: 'mint-theme',           cls: '.mint-theme',      comment: '薄荷青 Mint Teal',           build: () => buildLight({ accent: '#0d9488', accentStrong: '#0f766e' }) },
   { id: 'amber-theme',          cls: '.amber-theme',     comment: '琥珀金 Amber Gold',          build: () => buildLight({ accent: '#b45309', accentStrong: '#92400e' }) },
   { id: 'primrose-theme',       cls: '.primrose-theme',  comment: '鎏金黄 Primrose Gold',       build: () => buildLight({ accent: '#a16207', accentStrong: '#854d0e' }) },
+  { id: 'apple-theme',          cls: '.apple-theme',     comment: '苹果 Apple',                build: () => buildApple() },
   { id: 'dark-mode',            cls: '.dark-mode',       comment: '深色模式 Dark',              build: () => buildDark({ accent: '#8b93f8' }) },
   { id: 'glass-theme',          cls: '.glass-theme',     comment: '液态玻璃 Liquid Glass',      build: () => buildGlass({ accent: '#7c3aed', accentStrong: '#6d28d9' }) },
   { id: 'ios-glass-theme',      cls: '.ios-glass-theme', comment: 'iOS 玻璃 iOS Glass',         build: () => buildGlass({ accent: '#0071e3', accentStrong: '#0051d5' }) },
@@ -505,6 +551,7 @@ export {
   SHADOWS_LIGHT,
   SHADOWS_DARK,
   buildLight,
+  buildApple,
   buildDark,
   buildGlass,
   buildGlassDark,

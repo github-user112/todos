@@ -31,6 +31,12 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* ---- Apple 主题：SF 优先的系统字体 + 紧凑字距（Apple 设计规范） ---- */
+.apple-theme body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  letter-spacing: -0.01em;
+}
+
 /* ---- 动态背景（根据时间/天气） ---- */
 body.dynamic-background,
 html body.dynamic-background {

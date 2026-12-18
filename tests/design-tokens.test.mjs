@@ -101,9 +101,9 @@ describe('颜色工具', () => {
 
 /* ---------------- 主题清单 ---------------- */
 describe('主题清单', () => {
-  it('共 20 套主题且 id 唯一', () => {
-    assert.equal(THEMES.length, 20);
-    assert.equal(new Set(THEMES.map((t) => t.id)).size, 20);
+  it('共 21 套主题且 id 唯一', () => {
+    assert.equal(THEMES.length, 21);
+    assert.equal(new Set(THEMES.map((t) => t.id)).size, 21);
   });
 
   it('包含默认主题、深色模式与十套玻璃主题（均为浅色，无深色玻璃变体）', () => {
@@ -134,6 +134,17 @@ describe('主题清单', () => {
     assert.equal(vars['primary-dark'], '#304990');
     assert.match(vars['card-background'], /^rgba\(255, 255, 255, 0\.\d+\)$/);
     assert.match(vars['glass-day-backdrop'], /blur\(\d+px\)/);
+  });
+
+  it('苹果主题：Apple Blue 强调色 + 中性浅灰表面', () => {
+    const t = THEMES.find((x) => x.id === 'apple-theme');
+    assert.ok(t, '缺少 apple-theme 主题');
+    assert.equal(t.cls, '.apple-theme');
+    const vars = t.build();
+    assert.equal(vars['primary-color'], '#0071e3');
+    assert.equal(vars['background-color'], '#f5f5f7');
+    assert.equal(vars['text-primary'], '#1d1d1f');
+    assert.equal(vars['glass-day-backdrop'], 'none');
   });
 });
 

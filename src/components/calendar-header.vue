@@ -496,6 +496,7 @@ const themeOptions = [
   { value: 'mint', label: '🌊 薄荷青' },
   { value: 'amber', label: '🟠 琥珀橙' },
   { value: 'primrose', label: '🌼 樱草黄' },
+  { value: 'apple', label: '🍏 苹果' },
   { value: 'dark', label: '🌙 深色' },
   { value: 'glass', label: '🪟 液态玻璃' },
   { value: 'ios-glass', label: '🍎 iOS 玻璃' },
